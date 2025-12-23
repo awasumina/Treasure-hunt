@@ -1,26 +1,23 @@
-import { riddles, finalAnswers, categories } from '../data/riddles';
+import { riddles, finalAnswers } from '../data/riddles';
 import { Riddle, GameSession } from '../types';
 
 export class RiddleService {
 
-    static getRandomCategory(): string {
-        const randomIndex = Math.floor(Math.random() * categories.length);
-        return categories[randomIndex];
-    }
-
-    static getFirstRiddle(category: string): Riddle | undefined {
-        return riddles.find(r => r.category === category && r.password === 'START');
+    static getPathFromRiddleId(riddleId: string): string {
+        // Extract path from riddle ID (e.g., "path1_step1" -> "path1")
+        const match = riddleId.match(/^(path\d+)/);
+        return match ? match[1] : '';
     }
 
     static getRiddleById(id: string): Riddle | undefined {
         return riddles.find(r => r.id === id);
     }
 
-    static validatePassword(currentRiddleId: string, password: string): {
+    static validateAnswer(currentRiddleId: string, answer: string): {
         valid: boolean;
         nextRiddle?: Riddle;
         isFinal?: boolean;
-        finalAnswer?: { secretWord: string; message: string };
+        secretWord?: string;
     } {
         const currentRiddle = this.getRiddleById(currentRiddleId);
 
@@ -28,57 +25,48 @@ export class RiddleService {
             return { valid: false };
         }
 
-        // Check if this is the last riddle in the sequence
-        if (currentRiddle.nextStep === null) {
-            const finalData = finalAnswers[currentRiddle.category];
-            if (password.toUpperCase() === finalData.password) {
-                return {
-                    valid: true,
-                    isFinal: true,
-                    finalAnswer: {
-                        secretWord: finalData.secretWord,
-                        message: finalData.message
-                    }
-                };
-            }
+        // Check if the answer matches the current riddle's word
+        if (answer.toUpperCase() !== currentRiddle.word.toUpperCase()) {
             return { valid: false };
         }
 
-        // Get next riddle and check if password matches
-        const nextRiddle = this.getRiddleById(currentRiddle.nextStep);
-        if (nextRiddle && password.toUpperCase() === nextRiddle.password) {
-            return { valid: true, nextRiddle };
+        // Answer is correct! Check if this is the last riddle
+        if (currentRiddle.nextStep === null) {
+            const path = this.getPathFromRiddleId(currentRiddleId);
+            const secretWord = finalAnswers[path];
+            return {
+                valid: true,
+                isFinal: true,
+                secretWord
+            };
         }
 
-        return { valid: false };
+        // Move to next riddle
+        const nextRiddle = this.getRiddleById(currentRiddle.nextStep);
+        return { valid: true, nextRiddle };
     }
 
-    static initializeSession(category?: string, riddleId?: string): GameSession {
-        // If a specific riddle ID is provided, use that riddle
-        if (riddleId) {
-            const riddle = this.getRiddleById(riddleId);
-            if (riddle) {
-                return {
-                    currentStep: riddle.id,
-                    category: riddle.category,
-                    completedSteps: []
-                };
-            }
+    static initializeSession(riddleId: string): GameSession {
+        const riddle = this.getRiddleById(riddleId);
+        if (riddle) {
+            return {
+                currentStep: riddle.id,
+                path: this.getPathFromRiddleId(riddle.id),
+                completedSteps: []
+            };
         }
 
-        const selectedCategory = category || this.getRandomCategory();
-        const firstRiddle = this.getFirstRiddle(selectedCategory);
-
+        // Fallback to first path if riddle not found
         return {
-            currentStep: firstRiddle?.id || '',
-            category: selectedCategory,
+            currentStep: 'path1_step1',
+            path: 'path1',
             completedSteps: []
         };
     }
 
-    static getStepNumber(riddleId: string, category: string): number {
-        const categoryRiddles = riddles.filter(r => r.category === category);
-        const index = categoryRiddles.findIndex(r => r.id === riddleId);
-        return index + 1;
+    static getStepNumber(riddleId: string): number {
+        // Extract step number from ID (e.g., "path1_step2" -> 2)
+        const match = riddleId.match(/step(\d+)$/);
+        return match ? parseInt(match[1]) : 1;
     }
 }

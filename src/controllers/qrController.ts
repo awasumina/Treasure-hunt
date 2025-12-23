@@ -8,12 +8,12 @@ export class QRController {
 
     // Initialize or get existing session
     if (!req.session.game || riddleId) {
-      req.session.game = RiddleService.initializeSession(undefined, riddleId);
+      req.session.game = RiddleService.initializeSession(riddleId || 'path1_step1');
     }
 
     const { game } = req.session;
     const currentRiddle = RiddleService.getRiddleById(game.currentStep);
-    const stepNumber = RiddleService.getStepNumber(game.currentStep, game.category);
+    const stepNumber = RiddleService.getStepNumber(game.currentStep);
 
     res.send(`
       <!DOCTYPE html>
@@ -55,15 +55,7 @@ export class QRController {
             margin-bottom: 30px;
             font-size: 0.9rem;
           }
-          .category-badge {
-            background: #ffd700;
-            color: #1a1a2e;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            font-weight: bold;
-          }
+
           .riddle-box {
             background: rgba(255, 215, 0, 0.1);
             border-left: 4px solid #ffd700;
@@ -76,6 +68,10 @@ export class QRController {
             font-size: 1.2rem;
             line-height: 1.6;
             font-style: italic;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
           }
           form { margin-top: 30px; }
           .input-group {
@@ -130,7 +126,7 @@ export class QRController {
         <div class="container">
           <h1>🏴‍☠️ Treasure Hunt</h1>
           <div class="step-indicator">
-            Step ${stepNumber} of 3 • <span class="category-badge">${game.category}</span>
+            Step ${stepNumber} of 3
           </div>
           
           <div class="riddle-box">
@@ -158,10 +154,10 @@ export class QRController {
       return;
     }
 
-    const result = RiddleService.validatePassword(game.currentStep, password);
+    const result = RiddleService.validateAnswer(game.currentStep, password);
 
     if (result.valid) {
-      if (result.isFinal && result.finalAnswer) {
+      if (result.isFinal && result.secretWord) {
         // Game completed - show final answer
         req.session.destroy(() => { });
         res.send(`
@@ -205,12 +201,6 @@ export class QRController {
                 margin: 30px 0;
                 display: inline-block;
               }
-              .message {
-                color: #fff;
-                font-size: 1.2rem;
-                line-height: 1.6;
-                margin-top: 20px;
-              }
               .restart {
                 margin-top: 30px;
               }
@@ -229,8 +219,8 @@ export class QRController {
               <h1>🎉 Congratulations!</h1>
               <div class="trophy">🏆</div>
               <p style="color: #aaa;">You've solved all the riddles!</p>
-              <div class="secret-word">${result.finalAnswer.secretWord}</div>
-              <p class="message">${result.finalAnswer.message}</p>
+              <div class="secret-word">${result.secretWord}</div>
+              <p style="color: #fff; margin-top: 20px;">Say this word to claim your treasure!</p>
               <div class="restart">
                 <a href="/qr/scan">🔄 Start a new hunt</a>
               </div>
@@ -248,7 +238,7 @@ export class QRController {
     } else {
       // Wrong password
       const currentRiddle = RiddleService.getRiddleById(game.currentStep);
-      const stepNumber = RiddleService.getStepNumber(game.currentStep, game.category);
+      const stepNumber = RiddleService.getStepNumber(game.currentStep);
 
       res.send(`
         <!DOCTYPE html>
@@ -280,9 +270,9 @@ export class QRController {
             }
             h1 { color: #ffd700; text-align: center; margin-bottom: 10px; font-size: 2rem; }
             .step-indicator { text-align: center; color: #aaa; margin-bottom: 30px; font-size: 0.9rem; }
-            .category-badge { background: #ffd700; color: #1a1a2e; padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; text-transform: uppercase; font-weight: bold; }
+
             .riddle-box { background: rgba(255, 215, 0, 0.1); border-left: 4px solid #ffd700; padding: 20px; margin: 20px 0; border-radius: 0 10px 10px 0; }
-            .riddle-text { color: #fff; font-size: 1.2rem; line-height: 1.6; font-style: italic; }
+            .riddle-text { color: #fff; font-size: 1.2rem; line-height: 1.6; font-style: italic; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; }
             form { margin-top: 30px; }
             input[type="text"] { width: 100%; padding: 15px 20px; font-size: 1rem; border: 2px solid rgba(255, 215, 0, 0.3); border-radius: 10px; background: rgba(255, 255, 255, 0.1); color: #fff; outline: none; margin-bottom: 20px; }
             input[type="text"]:focus { border-color: #ffd700; }
@@ -294,7 +284,7 @@ export class QRController {
         <body>
           <div class="container">
             <h1>🏴‍☠️ Treasure Hunt</h1>
-            <div class="step-indicator">Step ${stepNumber} of 3 • <span class="category-badge">${game.category}</span></div>
+            <div class="step-indicator">Step ${stepNumber} of 3</div>
             <div class="error">❌ Wrong answer! Try again.</div>
             <div class="riddle-box">
               <p class="riddle-text">"${currentRiddle?.riddle}"</p>
