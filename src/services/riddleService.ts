@@ -12,11 +12,11 @@ export class RiddleService {
         return riddles.find(r => r.category === category && r.password === 'START');
     }
 
-    static getRiddleById(id: number): Riddle | undefined {
+    static getRiddleById(id: string): Riddle | undefined {
         return riddles.find(r => r.id === id);
     }
 
-    static validatePassword(currentRiddleId: number, password: string): {
+    static validatePassword(currentRiddleId: string, password: string): {
         valid: boolean;
         nextRiddle?: Riddle;
         isFinal?: boolean;
@@ -53,18 +53,30 @@ export class RiddleService {
         return { valid: false };
     }
 
-    static initializeSession(category?: string): GameSession {
+    static initializeSession(category?: string, riddleId?: string): GameSession {
+        // If a specific riddle ID is provided, use that riddle
+        if (riddleId) {
+            const riddle = this.getRiddleById(riddleId);
+            if (riddle) {
+                return {
+                    currentStep: riddle.id,
+                    category: riddle.category,
+                    completedSteps: []
+                };
+            }
+        }
+
         const selectedCategory = category || this.getRandomCategory();
         const firstRiddle = this.getFirstRiddle(selectedCategory);
 
         return {
-            currentStep: firstRiddle?.id || 1,
+            currentStep: firstRiddle?.id || '',
             category: selectedCategory,
             completedSteps: []
         };
     }
 
-    static getStepNumber(riddleId: number, category: string): number {
+    static getStepNumber(riddleId: string, category: string): number {
         const categoryRiddles = riddles.filter(r => r.category === category);
         const index = categoryRiddles.findIndex(r => r.id === riddleId);
         return index + 1;

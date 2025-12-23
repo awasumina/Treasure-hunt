@@ -3,17 +3,19 @@ import { RiddleService } from '../services/riddleService';
 
 export class QRController {
 
-    static scan(req: Request, res: Response): void {
-        // Initialize or get existing session
-        if (!req.session.game) {
-            req.session.game = RiddleService.initializeSession();
-        }
+  static scan(req: Request, res: Response): void {
+    const riddleId = req.query.id as string | undefined;
 
-        const { game } = req.session;
-        const currentRiddle = RiddleService.getRiddleById(game.currentStep);
-        const stepNumber = RiddleService.getStepNumber(game.currentStep, game.category);
+    // Initialize or get existing session
+    if (!req.session.game || riddleId) {
+      req.session.game = RiddleService.initializeSession(undefined, riddleId);
+    }
 
-        res.send(`
+    const { game } = req.session;
+    const currentRiddle = RiddleService.getRiddleById(game.currentStep);
+    const stepNumber = RiddleService.getStepNumber(game.currentStep, game.category);
+
+    res.send(`
       <!DOCTYPE html>
       <html lang="en">
       <head>
@@ -145,24 +147,24 @@ export class QRController {
       </body>
       </html>
     `);
+  }
+
+  static verify(req: Request, res: Response): void {
+    const { password } = req.body;
+    const { game } = req.session;
+
+    if (!game) {
+      res.redirect('/qr/scan');
+      return;
     }
 
-    static verify(req: Request, res: Response): void {
-        const { password } = req.body;
-        const { game } = req.session;
+    const result = RiddleService.validatePassword(game.currentStep, password);
 
-        if (!game) {
-            res.redirect('/qr/scan');
-            return;
-        }
-
-        const result = RiddleService.validatePassword(game.currentStep, password);
-
-        if (result.valid) {
-            if (result.isFinal && result.finalAnswer) {
-                // Game completed - show final answer
-                req.session.destroy(() => { });
-                res.send(`
+    if (result.valid) {
+      if (result.isFinal && result.finalAnswer) {
+        // Game completed - show final answer
+        req.session.destroy(() => { });
+        res.send(`
           <!DOCTYPE html>
           <html lang="en">
           <head>
@@ -236,19 +238,19 @@ export class QRController {
           </body>
           </html>
         `);
-            } else if (result.nextRiddle) {
-                // Move to next step
-                game.completedSteps.push(game.currentStep);
-                game.currentStep = result.nextRiddle.id;
-                req.session.game = game;
-                res.redirect('/qr/scan');
-            }
-        } else {
-            // Wrong password
-            const currentRiddle = RiddleService.getRiddleById(game.currentStep);
-            const stepNumber = RiddleService.getStepNumber(game.currentStep, game.category);
+      } else if (result.nextRiddle) {
+        // Move to next step
+        game.completedSteps.push(game.currentStep);
+        game.currentStep = result.nextRiddle.id;
+        req.session.game = game;
+        res.redirect('/qr/scan');
+      }
+    } else {
+      // Wrong password
+      const currentRiddle = RiddleService.getRiddleById(game.currentStep);
+      const stepNumber = RiddleService.getStepNumber(game.currentStep, game.category);
 
-            res.send(`
+      res.send(`
         <!DOCTYPE html>
         <html lang="en">
         <head>
@@ -305,12 +307,12 @@ export class QRController {
         </body>
         </html>
       `);
-        }
     }
+  }
 
-    static reset(req: Request, res: Response): void {
-        req.session.destroy(() => {
-            res.redirect('/qr/scan');
-        });
-    }
+  static reset(req: Request, res: Response): void {
+    req.session.destroy(() => {
+      res.redirect('/qr/scan');
+    });
+  }
 }

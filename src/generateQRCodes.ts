@@ -17,8 +17,8 @@ async function generateQRCodes() {
   console.log(`Generating QR codes for ${riddles.length} riddles...\n`);
 
   for (const riddle of riddles) {
-    const url = `${BASE_URL}/riddle/${riddle.id}`;
-    const filename = `qr-${riddle.id}-${riddle.location.replace(/\s+/g, '-').toLowerCase()}.png`;
+    const url = `${BASE_URL}/qr/scan?id=${riddle.id}`;
+    const filename = `qr-${riddle.id}-${riddle.category}.png`;
     const filepath = path.join(outputDir, filename);
 
     try {

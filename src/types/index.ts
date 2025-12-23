@@ -1,15 +1,15 @@
 export interface Riddle {
-    id: number;
+    id: string;
     category: string;
     riddle: string;
     password: string;
-    nextStep: number | null;
+    nextStep: string | null;
 }
 
 export interface GameSession {
-    currentStep: number;
+    currentStep: string;
     category: string;
-    completedSteps: number[];
+    completedSteps: string[];
 }
 
 declare module 'express-session' {
