@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
 import fs from 'fs';
 import path from 'path';
-import { riddles } from './data/riddles';
+import { initialQRs } from './data/riddles';
 
 // Change this to your Vercel URL after deployment
 const BASE_URL = process.env.BASE_URL || 'https://your-app.vercel.app';
@@ -14,11 +14,11 @@ async function generateQRCodes() {
     fs.mkdirSync(outputDir, { recursive: true });
   }
 
-  console.log(`Generating QR codes for ${riddles.length} riddles...\n`);
+  console.log(`Generating ${initialQRs.length} initial QR codes...\n`);
 
-  for (const riddle of riddles) {
-    const url = `${BASE_URL}/qr/scan?id=${riddle.id}`;
-    const filename = `qr-${riddle.id}-${riddle.category}.png`;
+  for (const qr of initialQRs) {
+    const url = `${BASE_URL}/qr/scan?id=${qr.id}`;
+    const filename = `qr-${qr.id}.png`;
     const filepath = path.join(outputDir, filename);
 
     try {
@@ -31,9 +31,10 @@ async function generateQRCodes() {
         }
       });
       console.log(`✓ Generated: ${filename}`);
+      console.log(`  Hint: ${qr.hint}`);
       console.log(`  URL: ${url}\n`);
     } catch (err) {
-      console.error(`✗ Failed to generate QR for ${riddle.id}:`, err);
+      console.error(`✗ Failed to generate QR for ${qr.id}:`, err);
     }
   }
 

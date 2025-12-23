@@ -1,0 +1,56 @@
+{
+  "initialQRs": [
+    {
+      "id": "qr1",
+      "hint": "Find me where books sleep and knowledge weeps"
+    },
+    {
+      "id": "qr2",
+      "hint": "I stand tall where water falls"
+    },
+    {
+      "id": "qr3",
+      "hint": "Look for me where the sun sets and benches rest"
+    },
+    {
+      "id": "qr4",
+      "hint": "I hide where coffee brews and friends share news"
+    },
+    {
+      "id": "qr5",
+      "hint": "Find me at the place where art meets heart"
+    }
+  ],
+  "riddles": [
+    {
+      "id": "step1",
+      "question": "What has hands but can't clap?",
+      "answer": "clock",
+      "hint": "It tells you something important every day"
+    },
+    {
+      "id": "step2",
+      "question": "I have cities, but no houses live there. I have mountains, but no trees grow there. I have water, but no fish swim there. What am I?",
+      "answer": "map",
+      "hint": "Travelers use me to find their way"
+    },
+    {
+      "id": "step3",
+      "question": "The more you take, the more you leave behind. What am I?",
+      "answer": "footsteps",
+      "hint": "You make them when you walk"
+    },
+    {
+      "id": "step4",
+      "question": "I speak without a mouth and hear without ears. What am I?",
+      "answer": "echo",
+      "hint": "You might find me in a canyon or empty room"
+    },
+    {
+      "id": "step5",
+      "question": "What can travel around the world while staying in a corner?",
+      "answer": "stamp",
+      "hint": "You put me on letters"
+    }
+  ]
+}

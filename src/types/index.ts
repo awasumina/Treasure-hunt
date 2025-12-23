@@ -1,15 +1,20 @@
+export interface InitialQR {
+    id: string;
+    hint: string;
+}
+
 export interface Riddle {
     id: string;
-    category: string;
-    riddle: string;
-    password: string;
-    nextStep: string | null;
+    question: string;
+    answer: string;
+    hint: string;
 }
 
 export interface GameSession {
-    currentStep: string;
-    category: string;
-    completedSteps: string[];
+    currentStep: number;
+    totalSteps: number;
+    completed: boolean;
+    startedAt: Date;
 }
 
 declare module 'express-session' {
