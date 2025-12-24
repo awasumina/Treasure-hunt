@@ -4,7 +4,7 @@ import path from 'path';
 import { initialQRs } from './data/riddles';
 
 // Change this to your Vercel URL after deployment
-const BASE_URL = process.env.BASE_URL || 'https://your-app.vercel.app';
+const BASE_URL = process.env.BASE_URL || 'https://findthetreasure.vercel.app';
 
 async function generateQRCodes() {
   const outputDir = path.join(__dirname, '..', 'qr-codes');
