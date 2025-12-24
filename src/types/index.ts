@@ -14,6 +14,7 @@ export interface GameSession {
     currentStep: string;
     path: string;
     completedSteps: string[];
+    unlocked: boolean;
 }
 
 declare module 'express-session' {

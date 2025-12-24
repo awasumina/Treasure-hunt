@@ -1,4 +1,4 @@
-import { riddles, finalAnswers } from '../data/riddles';
+import { riddles, finalAnswers, startWords } from '../data/riddles';
 import { Riddle, GameSession } from '../types';
 
 export class RiddleService {
@@ -52,7 +52,8 @@ export class RiddleService {
             return {
                 currentStep: riddle.id,
                 path: this.getPathFromRiddleId(riddle.id),
-                completedSteps: []
+                completedSteps: [],
+                unlocked: false // Never auto-unlock, always ask for word first
             };
         }
 
@@ -60,7 +61,8 @@ export class RiddleService {
         return {
             currentStep: 'path1_step1',
             path: 'path1',
-            completedSteps: []
+            completedSteps: [],
+            unlocked: false
         };
     }
 
@@ -68,5 +70,30 @@ export class RiddleService {
         // Extract step number from ID (e.g., "path1_step2" -> 2)
         const match = riddleId.match(/step(\d+)$/);
         return match ? parseInt(match[1]) : 1;
+    }
+
+    static getPreviousRiddle(riddleId: string): Riddle | undefined {
+        const stepNumber = this.getStepNumber(riddleId);
+        if (stepNumber <= 1) return undefined;
+
+        const path = this.getPathFromRiddleId(riddleId);
+        const prevId = `${path}_step${stepNumber - 1}`;
+        return this.getRiddleById(prevId);
+    }
+
+    static validateUnlockWord(currentRiddleId: string, word: string): boolean {
+        const stepNumber = this.getStepNumber(currentRiddleId);
+        const path = this.getPathFromRiddleId(currentRiddleId);
+
+        if (stepNumber === 1) {
+            // For step 1, check against the start word for this path
+            const startWord = startWords[path];
+            return word.trim().toUpperCase() === startWord?.trim().toUpperCase();
+        } else {
+            // For other steps, check against previous riddle's word
+            const prevRiddle = this.getPreviousRiddle(currentRiddleId);
+            if (!prevRiddle) return false;
+            return word.trim().toUpperCase() === prevRiddle.word.trim().toUpperCase();
+        }
     }
 }

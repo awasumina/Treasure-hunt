@@ -26,6 +26,10 @@ export class QRController {
               justify-content: center;
               align-items: center;
               padding: 20px;
+              user-select: none;
+              -webkit-user-select: none;
+              -moz-user-select: none;
+              -ms-user-select: none;
             }
             .container {
               background: rgba(255, 255, 255, 0.08);
@@ -173,6 +177,151 @@ export class QRController {
     const currentRiddle = RiddleService.getRiddleById(game.currentStep);
     const stepNumber = RiddleService.getStepNumber(game.currentStep);
 
+    // If riddle is not unlocked, ask for previous word first
+    if (!game.unlocked) {
+      res.send(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Secret Santa Treasure Hunt - Unlock Step ${stepNumber}</title>
+          <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { 
+              font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+              background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+              min-height: 100vh;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              padding: 20px;
+            }
+            .container {
+              background: rgba(255, 255, 255, 0.08);
+              backdrop-filter: blur(10px);
+              border-radius: 24px;
+              padding: 40px;
+              max-width: 500px;
+              width: 100%;
+              box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+              border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            h1 { 
+              font-family: 'Playfair Display', Georgia, serif;
+              color: #ffd700;
+              text-align: center;
+              margin-bottom: 8px;
+              font-size: 1.75rem;
+              font-weight: 700;
+            }
+            .step-indicator {
+              text-align: center;
+              color: rgba(255, 255, 255, 0.6);
+              margin-bottom: 28px;
+              font-size: 0.9rem;
+              font-weight: 500;
+            }
+            .lock-icon {
+              text-align: center;
+              font-size: 3rem;
+              margin: 20px 0;
+            }
+            .unlock-prompt {
+              background: rgba(255, 215, 0, 0.08);
+              border-left: 4px solid #ffd700;
+              padding: 20px 24px;
+              margin: 20px 0;
+              border-radius: 0 12px 12px 0;
+            }
+            .unlock-prompt p {
+              color: #fff;
+              font-size: 1rem;
+              line-height: 1.6;
+            }
+            form { margin-top: 28px; }
+            .input-group {
+              position: relative;
+              margin-bottom: 16px;
+            }
+            input[type="text"] {
+              width: 100%;
+              padding: 16px 20px;
+              font-family: 'Inter', sans-serif;
+              font-size: 1rem;
+              border: 2px solid rgba(255, 215, 0, 0.2);
+              border-radius: 12px;
+              background: rgba(255, 255, 255, 0.05);
+              color: #fff;
+              outline: none;
+              transition: border-color 0.3s, background 0.3s;
+            }
+            input[type="text"]:focus {
+              border-color: #ffd700;
+              background: rgba(255, 255, 255, 0.08);
+            }
+            input[type="text"]::placeholder {
+              color: rgba(255, 255, 255, 0.4);
+            }
+            button {
+              width: 100%;
+              padding: 16px;
+              font-family: 'Inter', sans-serif;
+              font-size: 1rem;
+              font-weight: 600;
+              background: linear-gradient(135deg, #ffd700, #c9a227);
+              color: #1a1a2e;
+              border: none;
+              border-radius: 12px;
+              cursor: pointer;
+              transition: transform 0.2s, box-shadow 0.2s;
+            }
+            button:hover {
+              transform: translateY(-2px);
+              box-shadow: 0 6px 24px rgba(255, 215, 0, 0.3);
+            }
+            .error {
+              background: rgba(255, 0, 0, 0.15);
+              border: 1px solid rgba(255, 68, 68, 0.3);
+              color: #ff6b6b;
+              padding: 12px 16px;
+              border-radius: 10px;
+              margin-bottom: 20px;
+              text-align: center;
+              font-size: 0.9rem;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <h1>🎅 Secret Santa Treasure Hunt</h1>
+            <div class="step-indicator">
+              Step ${stepNumber} of 3
+            </div>
+            
+            <div class="lock-icon">🔒</div>
+            
+            <div class="unlock-prompt">
+              <p>${stepNumber === 1
+          ? 'To begin your treasure hunt, enter the <strong>starting word</strong> given by your host.'
+          : 'To unlock this riddle, enter the <strong>answer word</strong> from the previous riddle.'}</p>
+            </div>
+
+            <form action="/qr/unlock" method="POST">
+              <div class="input-group">
+                <input type="text" name="word" placeholder="${stepNumber === 1 ? 'Enter starting word...' : 'Enter word from previous riddle...'}" required autocomplete="off">
+              </div>
+              <button type="submit">🔓 Unlock Riddle</button>
+            </form>
+          </div>
+        </body>
+        </html>
+      `);
+      return;
+    }
+
+    // Riddle is unlocked - show the riddle
     res.send(`
       <!DOCTYPE html>
       <html lang="en">
@@ -190,7 +339,13 @@ export class QRController {
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 20px;            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
           }
           .container {
             background: rgba(255, 255, 255, 0.08);
@@ -344,6 +499,10 @@ export class QRController {
                 justify-content: center;
                 align-items: center;
                 padding: 20px;
+                user-select: none;
+                -webkit-user-select: none;
+                -moz-user-select: none;
+                -ms-user-select: none;
               }
               .container {
                 background: rgba(255, 255, 255, 0.08);
@@ -442,6 +601,10 @@ export class QRController {
                 justify-content: center;
                 align-items: center;
                 padding: 20px;
+                user-select: none;
+                -webkit-user-select: none;
+                -moz-user-select: none;
+                -ms-user-select: none;
               }
               .container {
                 background: rgba(255, 255, 255, 0.08);
@@ -544,6 +707,10 @@ export class QRController {
               justify-content: center;
               align-items: center;
               padding: 20px;
+              user-select: none;
+              -webkit-user-select: none;
+              -moz-user-select: none;
+              -ms-user-select: none;
             }
             .container {
               background: rgba(255, 255, 255, 0.08);
@@ -586,6 +753,166 @@ export class QRController {
             <form action="/qr/verify" method="POST">
               <input type="text" name="password" placeholder="Enter your answer..." required autocomplete="off">
               <button type="submit">Submit Answer</button>
+            </form>
+          </div>
+        </body>
+        </html>
+      `);
+    }
+  }
+
+  static unlock(req: Request, res: Response): void {
+    const { word } = req.body;
+    const { game } = req.session;
+
+    if (!game) {
+      res.redirect('/qr/scan');
+      return;
+    }
+
+    const stepNumber = RiddleService.getStepNumber(game.currentStep);
+
+    // Validate the unlock word (start word for step 1, previous answer for others)
+    if (RiddleService.validateUnlockWord(game.currentStep, word)) {
+      // Unlock the riddle
+      game.unlocked = true;
+      req.session.game = game;
+      res.redirect('/qr/scan');
+    } else {
+      // Wrong word - show error
+      res.send(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Secret Santa Treasure Hunt - Unlock Step ${stepNumber}</title>
+          <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { 
+              font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+              background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+              min-height: 100vh;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              padding: 20px;
+              user-select: none;
+              -webkit-user-select: none;
+              -moz-user-select: none;
+              -ms-user-select: none;
+            }
+            .container {
+              background: rgba(255, 255, 255, 0.08);
+              backdrop-filter: blur(10px);
+              border-radius: 24px;
+              padding: 40px;
+              max-width: 500px;
+              width: 100%;
+              box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+              border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            h1 { 
+              font-family: 'Playfair Display', Georgia, serif;
+              color: #ffd700;
+              text-align: center;
+              margin-bottom: 8px;
+              font-size: 1.75rem;
+              font-weight: 700;
+            }
+            .step-indicator {
+              text-align: center;
+              color: rgba(255, 255, 255, 0.6);
+              margin-bottom: 28px;
+              font-size: 0.9rem;
+              font-weight: 500;
+            }
+            .lock-icon {
+              text-align: center;
+              font-size: 3rem;
+              margin: 20px 0;
+            }
+            .unlock-prompt {
+              background: rgba(255, 215, 0, 0.08);
+              border-left: 4px solid #ffd700;
+              padding: 20px 24px;
+              margin: 20px 0;
+              border-radius: 0 12px 12px 0;
+            }
+            .unlock-prompt p {
+              color: #fff;
+              font-size: 1rem;
+              line-height: 1.6;
+            }
+            form { margin-top: 28px; }
+            input[type="text"] {
+              width: 100%;
+              padding: 16px 20px;
+              font-family: 'Inter', sans-serif;
+              font-size: 1rem;
+              border: 2px solid rgba(255, 215, 0, 0.2);
+              border-radius: 12px;
+              background: rgba(255, 255, 255, 0.05);
+              color: #fff;
+              outline: none;
+              margin-bottom: 16px;
+            }
+            input[type="text"]:focus {
+              border-color: #ffd700;
+              background: rgba(255, 255, 255, 0.08);
+            }
+            input[type="text"]::placeholder {
+              color: rgba(255, 255, 255, 0.4);
+            }
+            button {
+              width: 100%;
+              padding: 16px;
+              font-family: 'Inter', sans-serif;
+              font-size: 1rem;
+              font-weight: 600;
+              background: linear-gradient(135deg, #ffd700, #c9a227);
+              color: #1a1a2e;
+              border: none;
+              border-radius: 12px;
+              cursor: pointer;
+            }
+            button:hover {
+              transform: translateY(-2px);
+              box-shadow: 0 6px 24px rgba(255, 215, 0, 0.3);
+            }
+            .error {
+              background: rgba(255, 0, 0, 0.15);
+              border: 1px solid rgba(255, 68, 68, 0.3);
+              color: #ff6b6b;
+              padding: 12px 16px;
+              border-radius: 10px;
+              margin-bottom: 20px;
+              text-align: center;
+              font-size: 0.9rem;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <h1>🎅 Secret Santa Treasure Hunt</h1>
+            <div class="step-indicator">
+              Step ${stepNumber} of 3
+            </div>
+            
+            <div class="lock-icon">🔒</div>
+            
+            <div class="error">Incorrect word. Try again!</div>
+            
+            <div class="unlock-prompt">
+              <p>${stepNumber === 1
+          ? 'To begin your treasure hunt, enter the <strong>starting word</strong> given by your host.'
+          : 'To unlock this riddle, enter the <strong>answer word</strong> from the previous riddle.'}</p>
+            </div>
+
+            <form action="/qr/unlock" method="POST">
+              <input type="text" name="word" placeholder="${stepNumber === 1 ? 'Enter starting word...' : 'Enter word from previous riddle...'}" required autocomplete="off">
+              <button type="submit">🔓 Unlock Riddle</button>
             </form>
           </div>
         </body>

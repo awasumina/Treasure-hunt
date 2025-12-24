@@ -19,14 +19,6 @@
     {
       "id": "path5_step1",
       "hint": "Find me at the place where art meets heart"
-    },
-    {
-      "id": "path6_step1",
-      "hint": "Search where memories are framed and walls are named"
-    },
-    {
-      "id": "path7_step1",
-      "hint": "Look where the green grows and the water flows"
     }
   ],
   "riddles": [
@@ -119,36 +111,6 @@
       "riddle": "What is seen in the middle of March and April that can't be seen at the beginning or end of either month?",
       "word": "LETTER R",
       "nextStep": null
-    },
-    {
-      "id": "path6_step1",
-      "riddle": "I have a neck but no head, and I wear a cap. What am I?",
-      "word": "BOTTLE",
-      "nextStep": "path6_step2"
-    },
-    {
-      "id": "path6_step2",
-      "riddle": "What has one eye but cannot see?",
-      "word": "NEEDLE",
-      "nextStep": "path6_step3"
-    },
-    {
-      "id": "path6_step3",
-      "riddle": "I am tall when I am young and short when I am old. What am I?",
-      "word": "CANDLE",
-      "nextStep": null
-    },
-    {
-      "id": "path7_step1",
-      "riddle": "What can run but never walks, has a mouth but never talks?",
-      "word": "RIVER",
-      "nextStep": "path7_step2"
-    },
-    {
-      "id": "path7_step2",
-      "riddle": "What has teeth but cannot bite?",
-      "word": "COMB",
-      "nextStep": null
     }
   ],
   "finalAnswers": {
@@ -156,8 +118,13 @@
     "path2": "DRAGON",
     "path3": "GRIFFIN",
     "path4": "UNICORN",
-    "path5": "PEGASUS",
-    "path6": "SPHINX",
-    "path7": "KRAKEN"
+    "path5": "PEGASUS"
+  },
+  "startWords": {
+    "path1": "ADVENTURE",
+    "path2": "JOURNEY",
+    "path3": "QUEST",
+    "path4": "MISSION",
+    "path5": "EXPLORE"
   }
 }
