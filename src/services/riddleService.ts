@@ -25,8 +25,8 @@ export class RiddleService {
             return { valid: false };
         }
 
-        // Check if the answer matches the current riddle's word
-        if (answer.toUpperCase() !== currentRiddle.word.toUpperCase()) {
+        // Check if the answer matches the current riddle's word (case-insensitive, trimmed)
+        if (answer.trim().toUpperCase() !== currentRiddle.word.trim().toUpperCase()) {
             return { valid: false };
         }
 
