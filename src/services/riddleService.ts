@@ -96,4 +96,8 @@ export class RiddleService {
             return word.trim().toUpperCase() === prevRiddle.word.trim().toUpperCase();
         }
     }
+
+    static getFinalAnswer(path: string): string | undefined {
+        return finalAnswers[path];
+    }
 }
