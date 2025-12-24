@@ -567,11 +567,6 @@ export class QRController {
               <p class="riddle-text">"${currentRiddle?.riddle}"</p>
             </div>
 
-            <div class="answer-section">
-              <p class="answer-label">The answer is:</p>
-              <div class="answer-word">${currentRiddle?.word}</div>
-            </div>
-
             <div class="remember-box">
               <p class="remember-label">⚠️ Remember This Word!</p>
               <p class="remember-text">You'll need to enter <strong>${currentRiddle?.word}</strong> to unlock the next riddle. Find and scan the next QR code!</p>
