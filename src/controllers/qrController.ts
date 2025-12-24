@@ -675,8 +675,8 @@ export class QRController {
               <p class="subtitle">You solved riddle ${stepNumber}!</p>
               <div class="revealed-word">${currentRiddle?.word}</div>
               <div class="next-hint">
-                <p class="next-hint-label">Next Clue Location</p>
-                <p class="next-hint-text">Find and scan the next QR code to continue your hunt!</p>
+                <p class="next-hint-label">⚠️ Remember This Word!</p>
+                <p class="next-hint-text">You'll need to enter <strong>${currentRiddle?.word}</strong> to unlock the next riddle. Find and scan the next QR code to continue your hunt!</p>
               </div>
               <p class="progress">Step ${stepNumber} of 3 complete</p>
             </div>
