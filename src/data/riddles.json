@@ -19,6 +19,13 @@
       "location": "Foosball Table",
       "riddle": "At the corner of the room, a table stands alone, with no chair to call its own.",
       "word": "ALONE",
+      "nextStep": "path1_step4"
+    },
+    {
+      "id": "path1_step4",
+      "location": "Final Location Path 1",
+      "riddle": null,
+      "word": null,
       "nextStep": null
     },
     {
@@ -40,6 +47,13 @@
       "location": "Helmet Cupboard",
       "riddle": "Above twice-climbed stairs I wait, guarding what guards your head—where am I?",
       "word": "GUARDING",
+      "nextStep": "path2_step4"
+    },
+    {
+      "id": "path2_step4",
+      "location": "Final Location Path 2",
+      "riddle": null,
+      "word": null,
       "nextStep": null
     },
     {
@@ -61,6 +75,13 @@
       "location": "Person Workstation",
       "riddle": "I steer projects with lists and boards, twirl through tasks, and dance through deadlines—your next clue sits on my desk, who am I?",
       "word": "BOARDS",
+      "nextStep": "path3_step4"
+    },
+    {
+      "id": "path3_step4",
+      "location": "Final Location Path 3",
+      "riddle": null,
+      "word": null,
       "nextStep": null
     },
     {
@@ -82,6 +103,13 @@
       "location": "Guard House",
       "riddle": "I stand near the sentinel's post, guarding secrets until hands unlock my host.",
       "word": "SENTINEL",
+      "nextStep": "path4_step4"
+    },
+    {
+      "id": "path4_step4",
+      "location": "Final Location Path 4",
+      "riddle": null,
+      "word": null,
       "nextStep": null
     },
     {
@@ -103,6 +131,13 @@
       "location": "Parking Car",
       "riddle": "I dwell near the watery stream, larger than you, resting in the sun's gleam.",
       "word": "STREAM",
+      "nextStep": "path5_step4"
+    },
+    {
+      "id": "path5_step4",
+      "location": "Final Location Path 5",
+      "riddle": null,
+      "word": null,
       "nextStep": null
     }
   ],

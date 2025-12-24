@@ -297,7 +297,7 @@ export class QRController {
           <div class="container">
             <h1>🎅 Secret Santa Treasure Hunt</h1>
             <div class="step-indicator">
-              Step ${stepNumber} of 3
+              Step ${stepNumber} of 4
             </div>
             
             <div class="lock-icon">🔒</div>
@@ -435,11 +435,7 @@ export class QRController {
             <h1>🎉 Congratulations!</h1>
             <div class="trophy">🎁</div>
             
-            <div class="riddle-box">
-              <p class="riddle-text">"${currentRiddle?.riddle}"</p>
-            </div>
-            
-            <p class="subtitle">You've solved all the riddles! Your secret word is:</p>
+            <p class="subtitle">You've completed all the riddles! Your secret word is:</p>
             <div class="secret-word">${finalAnswer}</div>
             <p class="instruction">Say this word to your Secret Santa host to claim your treasure!</p>
             <div class="restart">
@@ -564,7 +560,7 @@ export class QRController {
           <div class="container">
             <h1>🎅 Secret Santa Treasure Hunt</h1>
             <div class="step-indicator">
-              Step ${stepNumber} of 3
+              Step ${stepNumber} of 4
             </div>
             
             <div class="riddle-box">
@@ -581,7 +577,7 @@ export class QRController {
               <p class="remember-text">You'll need to enter <strong>${currentRiddle?.word}</strong> to unlock the next riddle. Find and scan the next QR code!</p>
             </div>
             
-            <p class="progress">Step ${stepNumber} of 3 complete</p>
+            <p class="progress">Step ${stepNumber} of 4 complete</p>
           </div>
         </body>
         </html>
@@ -725,7 +721,7 @@ export class QRController {
           <div class="container">
             <h1>🎅 Secret Santa Treasure Hunt</h1>
             <div class="step-indicator">
-              Step ${stepNumber} of 3
+              Step ${stepNumber} of 4
             </div>
             
             <div class="lock-icon">🔒</div>
