@@ -14,7 +14,7 @@ export class QRController {
         <head>
           <meta charset="UTF-8">
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Secret Santa Treasure Hunt 2024</title>
+          <title>Secret Santa Treasure Hunt 2025</title>
           <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
           <style>
             * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -133,7 +133,7 @@ export class QRController {
             <div class="header">
               <div class="santa-icon">🎅</div>
               <h1>Secret Santa<br>Treasure Hunt</h1>
-              <p class="date">December 24, 2024</p>
+              <p class="date">December 24, 2025</p>
             </div>
             
             <div class="divider"></div>
@@ -415,11 +415,111 @@ export class QRController {
           </html>
         `);
       } else if (result.nextRiddle) {
-        // Move to next step
+        // Correct answer - reveal the word, don't auto-advance
+        const currentRiddle = RiddleService.getRiddleById(game.currentStep);
+        const stepNumber = RiddleService.getStepNumber(game.currentStep);
+
+        // Update session for when they scan the next QR
         game.completedSteps.push(game.currentStep);
         game.currentStep = result.nextRiddle.id;
         req.session.game = game;
-        res.redirect('/qr/scan');
+
+        res.send(`
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>✓ Correct!</title>
+            <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+            <style>
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              body { 
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 20px;
+              }
+              .container {
+                background: rgba(255, 255, 255, 0.08);
+                backdrop-filter: blur(10px);
+                border-radius: 24px;
+                padding: 48px 40px;
+                max-width: 500px;
+                width: 100%;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                text-align: center;
+              }
+              h1 { 
+                font-family: 'Playfair Display', Georgia, serif;
+                color: #4ade80; 
+                font-size: 2rem; 
+                font-weight: 700;
+                margin-bottom: 16px; 
+              }
+              .check-icon { font-size: 4rem; margin: 20px 0; }
+              .subtitle {
+                color: rgba(255, 255, 255, 0.6);
+                font-size: 1rem;
+                margin-bottom: 24px;
+              }
+              .revealed-word {
+                background: linear-gradient(135deg, #4ade80, #22c55e);
+                color: #1a1a2e;
+                padding: 20px 40px;
+                border-radius: 16px;
+                font-size: 1.75rem;
+                font-weight: 700;
+                margin: 24px 0;
+                display: inline-block;
+                letter-spacing: 2px;
+              }
+              .next-hint {
+                background: rgba(255, 215, 0, 0.1);
+                border: 1px solid rgba(255, 215, 0, 0.3);
+                border-radius: 12px;
+                padding: 20px;
+                margin-top: 24px;
+              }
+              .next-hint-label {
+                color: #ffd700;
+                font-size: 0.85rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                margin-bottom: 8px;
+              }
+              .next-hint-text {
+                color: #fff;
+                font-size: 1rem;
+                line-height: 1.5;
+              }
+              .progress {
+                color: rgba(255, 255, 255, 0.5);
+                font-size: 0.9rem;
+                margin-top: 24px;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <h1>✓ Correct!</h1>
+              <div class="check-icon">🎯</div>
+              <p class="subtitle">You solved riddle ${stepNumber}!</p>
+              <div class="revealed-word">${currentRiddle?.word}</div>
+              <div class="next-hint">
+                <p class="next-hint-label">Next Clue Location</p>
+                <p class="next-hint-text">Find and scan the next QR code to continue your hunt!</p>
+              </div>
+              <p class="progress">Step ${stepNumber} of 3 complete</p>
+            </div>
+          </body>
+          </html>
+        `);
       }
     } else {
       // Wrong password
