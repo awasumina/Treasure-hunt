@@ -1,0 +1,104 @@
+{
+  "riddles": [
+    {
+      "id": "pathA_step1",
+      "riddle": "Near the place where orders are called aloud I usually hold the tissue box but I cannot blow my nose. Bend down and check below me, that's where the next clue goes.",
+      "word": "TABLE",
+      "nextStep": "pathA_step2"
+    },
+    {
+      "id": "pathA_step2",
+      "riddle": "Water falls but never rains, mountains rise that no one climbs. A red flag waves above the peaks. I am located at the below at hall, find me if you can.",
+      "word": "FOUNTAIN",
+      "nextStep": "pathA_step3"
+    },
+    {
+      "id": "pathA_step3",
+      "riddle": "I am big and blue and full, with a tap but I am not a sink. Pull my lever and I wash your thirst.",
+      "word": "WATER DISPENSER",
+      "nextStep": "pathA_step4"
+    },
+    {
+      "id": "pathA_step4",
+      "riddle": "Birds and planes both fly, they say, but I stay grounded every day. Round in circles, white and bright, look under my wing, out of sight.",
+      "word": "AIRPLANE RIDE",
+      "nextStep": "pathA_step5"
+    },
+    {
+      "id": "pathA_step5",
+      "riddle": "Rows of green doors, each with a number, standing in line, what am I?",
+      "word": "LOCKER",
+      "nextStep": "pathA_step6"
+    },
+    {
+      "id": "pathA_step6",
+      "riddle": "I am a prime number. The sum of my two digits is 7 and I am the largest prime number below 45.",
+      "word": "43",
+      "nextStep": "pathA_step7"
+    },
+    {
+      "id": "pathA_step7",
+      "riddle": "Before the bike, you reach for me; without me, roads are not so free. I hang in pairs on a long steel line, look near where I shine.",
+      "word": "HELMET RACK",
+      "nextStep": "pathA_step8"
+    },
+    {
+      "id": "pathA_step8",
+      "riddle": "Two words made of gold float here but never make a sound. They are said to you once each year, read what hangs, then search around.",
+      "word": "HAPPY BIRTHDAY",
+      "nextStep": null
+    },
+    {
+      "id": "pathB_step1",
+      "riddle": "I sell no food, I cook no meal, yet people pay me to get wet. Find the window where prices hang, your clue is pasted near.",
+      "word": "SWIMMING COUNTER",
+      "nextStep": "pathB_step2"
+    },
+    {
+      "id": "pathB_step2",
+      "riddle": "We have fins but no water, tails but no tide. We spin on a pole for a dizzy ride. Climb on our backs, then bend down low — under our bellies is where you go.",
+      "word": "FISH RIDE",
+      "nextStep": "pathB_step3"
+    },
+    {
+      "id": "pathB_step3",
+      "riddle": "I take you up but I am not a lift. Grass grows on me, though I'm indoors. Look beneath me, near the floors.",
+      "word": "STAIRS",
+      "nextStep": "pathB_step4"
+    },
+    {
+      "id": "pathB_step4",
+      "riddle": "A home too small to sleep or eat, with a slippery slide beneath my seat. I smile all day with a painted face, peek in my mouth, that hollow space.",
+      "word": "HOUSE SLIDE",
+      "nextStep": "pathB_step5"
+    },
+    {
+      "id": "pathB_step5",
+      "riddle": "I make the music but cannot dance, standing tall by the open door. Wires feed me, songs flow out, look low where I meet the floor in the hall.",
+      "word": "SPEAKER",
+      "nextStep": "pathB_step6"
+    },
+    {
+      "id": "pathB_step6",
+      "riddle": "I swallow you whole and spit you out, but you giggle instead of shout. My belly is green, look underneath, where I'm not seen.",
+      "word": "SLIDE",
+      "nextStep": "pathB_step7"
+    },
+    {
+      "id": "pathB_step7",
+      "riddle": "Leaders speak from things like me, but here I only hold a flower for thee. I stand tall and made of stone, holding flowers red as fire. A white sheet hangs behind my back, search me, you need not climb higher.",
+      "word": "PODIUM",
+      "nextStep": "pathB_step8"
+    },
+    {
+      "id": "pathB_step8",
+      "riddle": "Near the yellow bowl where hands are cleaned. Lift the soft white box that holds the tissue — under it marks the spot.",
+      "word": "POT",
+      "nextStep": null
+    }
+  ],
+  "startWords": {
+    "pathA": "charter",
+    "pathB": "charter"
+  }
+}

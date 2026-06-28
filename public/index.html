@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>26th Charter Night Celebration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .container.center { padding: 48px 40px; text-align: center; }
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      color: #ffd700;
+      text-align: center;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 1.75rem;
+    }
+    .landing h1 { font-size: 2rem; line-height: 1.2; }
+    .header { text-align: center; margin-bottom: 32px; }
+    .header-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    .date { color: #c9a227; font-size: 1rem; font-weight: 500; letter-spacing: 0.5px; }
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+      margin: 28px 0;
+    }
+    h2 { color: #fff; font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: center; }
+    .rules { list-style: none; padding: 0; }
+    .rules li {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      padding: 12px 0;
+      padding-left: 36px;
+      position: relative;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .rules li:last-child { border-bottom: none; }
+    .rules li::before {
+      content: attr(data-step);
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #ffd700, #c9a227);
+      color: #1a1a2e;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .cta-box {
+      background: rgba(255, 215, 0, 0.1);
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 28px;
+      text-align: center;
+    }
+    .cta-box p { color: #ffd700; font-size: 1rem; font-weight: 500; }
+    .qr-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 0.8rem;
+    }
+    .step-indicator {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 28px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .lock-icon { text-align: center; font-size: 3rem; margin: 20px 0; }
+    .unlock-prompt {
+      background: rgba(255, 215, 0, 0.08);
+      border-left: 4px solid #ffd700;
+      padding: 20px 24px;
+      margin: 20px 0;
+      border-radius: 0 12px 12px 0;
+    }
+    .unlock-prompt p { color: #fff; font-size: 1rem; line-height: 1.6; }
+    form { margin-top: 28px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 16px 20px;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      border: 2px solid rgba(255, 215, 0, 0.2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      outline: none;
+      transition: border-color 0.3s, background 0.3s;
+      margin-bottom: 16px;
+    }
+    input[type="text"]:focus {
+      border-color: #ffd700;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    input[type="text"]::placeholder { color: rgba(255, 255, 255, 0.4); }
+    button {
+      width: 100%;
+      padding: 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #ffd700, #c9a227);
+      color: #1a1a2e;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(255, 215, 0, 0.3);
+    }
+    .error {
+      background: rgba(255, 0, 0, 0.15);
+      border: 1px solid rgba(255, 68, 68, 0.3);
+      color: #ff6b6b;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .riddle-box {
+      background: rgba(255, 215, 0, 0.08);
+      border-left: 4px solid #ffd700;
+      padding: 24px;
+      margin: 20px 0;
+      border-radius: 0 12px 12px 0;
+    }
+    .riddle-text { color: #fff; font-size: 1.15rem; line-height: 1.7; font-style: italic; }
+    .answer-section { text-align: center; margin-top: 28px; }
+    .answer-label { color: rgba(255, 255, 255, 0.6); font-size: 0.9rem; margin-bottom: 12px; }
+    .answer-word {
+      background: linear-gradient(135deg, #4ade80, #22c55e);
+      color: #1a1a2e;
+      padding: 16px 32px;
+      border-radius: 12px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: inline-block;
+      letter-spacing: 2px;
+    }
+    .remember-box {
+      background: rgba(255, 215, 0, 0.1);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 24px;
+      text-align: center;
+    }
+    .remember-label {
+      color: #ffd700;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .remember-text { color: #fff; font-size: 1rem; line-height: 1.5; }
+    .progress {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.9rem;
+      margin-top: 24px;
+    }
+    .final-prompt {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.85);
+      margin: 20px 0 24px;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .trophy { font-size: 4rem; margin: 20px 0; }
+    .subtitle { color: #ffd700; font-size: 1.5rem; font-weight: 600; margin: 20px 0; }
+    .instruction { color: #fff; font-size: 1rem; line-height: 1.6; margin-top: 16px; }
+    .restart { margin-top: 32px; }
+    .restart a {
+      color: #ffd700;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .restart a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div id="app">Loading...</div>
+  <script src="/js/app.js"></script>
+</body>
+</html>
