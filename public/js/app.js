@@ -141,7 +141,7 @@ function renderLanding() {
         <div class="qr-icon">📱</div>
         <p>Use your phone's camera to scan the QR code.</p>
       </div>
-      <p class="footer">Made with love ❤️ by Maitri Clubs</p>
+      <p class="footer">Made with love ❤️</p>
     </div>
   `;
 }
