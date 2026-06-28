@@ -37,17 +37,17 @@ function validateUnlockWord(riddleId, word) {
   const path = getPathFromId(riddleId);
   if (stepNum === 1) {
     const start = startWords[path];
-    if (!start) return false;
+    if (!start || !normalize(start)) return false;
     return normalize(word) === normalize(start);
   }
   const prev = getPreviousRiddle(riddleId);
-  if (!prev) return false;
+  if (!prev || !prev.word || !normalize(prev.word)) return false;
   return normalize(word) === normalize(prev.word);
 }
 
-function validateFinalAnswer(riddleId, word) {
+function validateRiddleAnswer(riddleId, word) {
   const riddle = getRiddle(riddleId);
-  if (!riddle) return false;
+  if (!riddle || !riddle.word || !normalize(riddle.word)) return false;
   return normalize(word) === normalize(riddle.word);
 }
 
@@ -61,10 +61,15 @@ function getState() {
 }
 
 function setState(state) {
-  if (state === null) {
-    localStorage.removeItem(STORAGE_KEY);
-  } else {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    if (state === null) {
+      localStorage.removeItem(STORAGE_KEY);
+    } else {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    return true;
+  } catch (e) {
+    return false;
   }
 }
 
@@ -75,6 +80,44 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function renderStorageError() {
+  document.getElementById('app').innerHTML = `
+    <div class="container center">
+      <h1>⚠️ Storage Unavailable</h1>
+      <p style="color:#fff; margin: 20px 0; line-height:1.6;">
+        Your browser is blocking local storage. Please disable <strong>Private Browsing</strong> /
+        <strong>Incognito Mode</strong>, then reload to play.
+      </p>
+      <button onclick="window.location.reload()">🔄 Reload</button>
+    </div>
+  `;
+}
+
+function renderLoadError() {
+  document.getElementById('app').innerHTML = `
+    <div class="container center">
+      <h1>⚠️ Could Not Load</h1>
+      <p style="color:#fff; margin: 20px 0; line-height:1.6;">
+        Riddle data failed to load. Please check your connection and try again.
+      </p>
+      <button onclick="window.location.reload()">🔄 Reload</button>
+    </div>
+  `;
+}
+
+function renderInvalidQR() {
+  document.getElementById('app').innerHTML = `
+    <div class="container center">
+      <h1>❓ Unknown QR Code</h1>
+      <p style="color:#fff; margin: 20px 0; line-height:1.6;">
+        This QR code isn't part of the hunt. Double-check you scanned a valid Charter Night QR.
+      </p>
+      <a href="/" data-clear-state class="restart-link">← Back to Home</a>
+    </div>
+    <style>.restart-link{display:inline-block;margin-top:16px;color:#ffd700;text-decoration:none;font-weight:500}.restart-link:hover{text-decoration:underline}</style>
+  `;
 }
 
 function renderLanding() {
@@ -88,10 +131,10 @@ function renderLanding() {
       <div class="divider"></div>
       <h2>How to Play</h2>
       <ol class="rules">
-        <li data-step="1">Find and scan the starter QR for your path</li>
-        <li data-step="2">Type the unlock word given by your host to begin</li>
-        <li data-step="3">Each riddle's answer hints at where the next QR is hidden</li>
-        <li data-step="4">Enter the previous riddle's answer to unlock the next one</li>
+        <li data-step="1">Scan the starter QR and type the unlock word from your host</li>
+        <li data-step="2">Read the riddle, then type the answer you think it points to</li>
+        <li data-step="3">A correct answer reveals where to look — find the next QR there</li>
+        <li data-step="4">At the next QR, enter the previous answer to unlock the new riddle</li>
         <li data-step="5">Solve all 8 riddles to win!</li>
       </ol>
       <div class="cta-box">
@@ -103,7 +146,7 @@ function renderLanding() {
   `;
 }
 
-function renderUnlockScreen(stepNumber, errorMessage) {
+function renderUnlockScreen(stepNumber, errorMessage, previousValue) {
   const promptText = stepNumber === 1
     ? 'To begin your treasure hunt, enter the <strong>starting word</strong> given by your host.'
     : 'To unlock this riddle, enter the <strong>answer word</strong> from the previous riddle.';
@@ -116,14 +159,39 @@ function renderUnlockScreen(stepNumber, errorMessage) {
       ${errorMessage ? `<div class="error">${escapeHtml(errorMessage)}</div>` : ''}
       <div class="unlock-prompt"><p>${promptText}</p></div>
       <form id="game-form" data-mode="unlock">
-        <input type="text" name="word" placeholder="${placeholder}" required autocomplete="off">
+        <input type="text" name="word" placeholder="${placeholder}" value="${escapeHtml(previousValue || '')}" required autocomplete="off" autofocus>
         <button type="submit">🔓 Unlock Riddle</button>
       </form>
     </div>
   `;
 }
 
-function renderRiddle(stepNumber, riddleText, answerWord) {
+function renderRiddleQuestion(stepNumber, riddleText, isFinal, errorMessage, previousValue) {
+  const stepLabel = isFinal ? 'Step 8 of 8 — Final Riddle' : `Step ${stepNumber} of 8`;
+  const promptText = isFinal
+    ? 'Solve this final riddle and enter your answer to win!'
+    : 'Read the riddle, then type your answer below.';
+  const buttonText = isFinal ? '🏆 Submit Final Answer' : '✓ Submit Answer';
+  document.getElementById('app').innerHTML = `
+    <div class="container">
+      <h1>🎉 ${SHORT_TITLE} ${GAME_NAME}</h1>
+      <div class="step-indicator">${stepLabel}</div>
+      <div class="riddle-box">
+        <p class="riddle-text">"${escapeHtml(riddleText)}"</p>
+      </div>
+      <p class="final-prompt">${promptText}</p>
+      ${errorMessage ? `<div class="error">${escapeHtml(errorMessage)}</div>` : ''}
+      <form id="game-form" data-mode="answer">
+        <input type="text" name="word" placeholder="Type your answer here..." value="${escapeHtml(previousValue || '')}" required autocomplete="off" autofocus>
+        <button type="submit">${buttonText}</button>
+      </form>
+      <p class="hint-note">Tip: spacing and case don't matter — no hints, figure it out!</p>
+    </div>
+    <style>.hint-note{text-align:center;color:rgba(255,255,255,0.4);font-size:0.8rem;margin-top:14px}</style>
+  `;
+}
+
+function renderRiddleSolved(stepNumber, riddleText, answerWord) {
   document.getElementById('app').innerHTML = `
     <div class="container">
       <h1>🎉 ${SHORT_TITLE} ${GAME_NAME}</h1>
@@ -132,32 +200,14 @@ function renderRiddle(stepNumber, riddleText, answerWord) {
         <p class="riddle-text">"${escapeHtml(riddleText)}"</p>
       </div>
       <div class="answer-section">
-        <p class="answer-label">Answer</p>
+        <p class="answer-label">✅ Correct!</p>
         <div class="answer-word">${escapeHtml(answerWord)}</div>
       </div>
       <div class="remember-box">
         <p class="remember-label">⚠️ Remember This Word!</p>
-        <p class="remember-text">You'll need to enter <strong>${escapeHtml(answerWord)}</strong> to unlock the next riddle. Find and scan the next QR code!</p>
+        <p class="remember-text">Find the next QR code and enter <strong>${escapeHtml(answerWord)}</strong> to unlock the next riddle.</p>
       </div>
       <p class="progress">Step ${stepNumber} of 8 complete</p>
-    </div>
-  `;
-}
-
-function renderFinalRiddle(riddleText, errorMessage) {
-  document.getElementById('app').innerHTML = `
-    <div class="container">
-      <h1>🎉 ${SHORT_TITLE} ${GAME_NAME}</h1>
-      <div class="step-indicator">Step 8 of 8 - Final Riddle</div>
-      <div class="riddle-box">
-        <p class="riddle-text">"${escapeHtml(riddleText)}"</p>
-      </div>
-      <p class="final-prompt">Solve this final riddle and enter your answer to win!</p>
-      ${errorMessage ? `<div class="error">${escapeHtml(errorMessage)}</div>` : ''}
-      <form id="game-form" data-mode="final">
-        <input type="text" name="word" placeholder="Enter your final answer..." required autocomplete="off">
-        <button type="submit">🏆 Submit Final Answer</button>
-      </form>
     </div>
   `;
 }
@@ -169,20 +219,13 @@ function renderWinner() {
       <div class="trophy">🏆</div>
       <p class="subtitle">You are the winner!</p>
       <p class="instruction">You've completed all 8 riddles of the ${EVENT_TITLE}!</p>
-      <div class="restart"><a href="/">← Back to Home</a></div>
+      <div class="restart"><a href="/" data-clear-state>← Back to Home</a></div>
     </div>
   `;
 }
 
 function render() {
-  const params = new URLSearchParams(window.location.search);
-  const riddleId = params.get('id');
   const state = getState();
-
-  if (!riddleId && !state) {
-    renderLanding();
-    return;
-  }
 
   if (!state) {
     renderLanding();
@@ -196,31 +239,22 @@ function render() {
     return;
   }
   const stepNumber = getStepNumber(state.currentStep);
+  const isFinal = currentRiddle.nextStep === null;
 
   if (!state.unlocked) {
     renderUnlockScreen(stepNumber);
     return;
   }
 
-  const isFinal = currentRiddle.nextStep === null;
-
-  if (isFinal) {
-    if (state.finalAnswered) {
-      renderWinner();
-      setState(null);
-    } else {
-      renderFinalRiddle(currentRiddle.riddle);
-    }
+  if (!state.solved) {
+    renderRiddleQuestion(stepNumber, currentRiddle.riddle, isFinal);
     return;
   }
 
-  renderRiddle(stepNumber, currentRiddle.riddle, currentRiddle.word);
-  if (currentRiddle.nextStep) {
-    setState({
-      ...state,
-      currentStep: currentRiddle.nextStep,
-      unlocked: false
-    });
+  if (isFinal) {
+    renderWinner();
+  } else {
+    renderRiddleSolved(stepNumber, currentRiddle.riddle, currentRiddle.word);
   }
 }
 
@@ -236,33 +270,63 @@ function handleSubmit(e) {
     return;
   }
 
-  if (mode === 'final') {
-    if (validateFinalAnswer(state.currentStep, word)) {
-      setState({ ...state, finalAnswered: true });
+  const currentRiddle = getRiddle(state.currentStep);
+  if (!currentRiddle) {
+    setState(null);
+    renderLanding();
+    return;
+  }
+  const isFinal = currentRiddle.nextStep === null;
+  const stepNumber = getStepNumber(state.currentStep);
+
+  if (mode === 'answer') {
+    if (validateRiddleAnswer(state.currentStep, word)) {
+      const ok = setState({ ...state, solved: true });
+      if (!ok) { renderStorageError(); return; }
       render();
     } else {
-      const currentRiddle = getRiddle(state.currentStep);
-      renderFinalRiddle(currentRiddle ? currentRiddle.riddle : '', 'Incorrect answer. Try again!');
+      renderRiddleQuestion(
+        stepNumber,
+        currentRiddle.riddle,
+        isFinal,
+        'Incorrect answer. Try again!',
+        word
+      );
     }
     return;
   }
 
   if (validateUnlockWord(state.currentStep, word)) {
-    setState({ ...state, unlocked: true });
+    const ok = setState({ ...state, unlocked: true });
+    if (!ok) { renderStorageError(); return; }
     render();
   } else {
-    renderUnlockScreen(getStepNumber(state.currentStep), 'Incorrect word. Try again!');
+    renderUnlockScreen(stepNumber, 'Incorrect word. Try again!', word);
+  }
+}
+
+function handleClick(e) {
+  const link = e.target.closest('[data-clear-state]');
+  if (link) {
+    setState(null);
   }
 }
 
 async function init() {
+  if (document.body.dataset.gameInit === 'true') return;
+  document.body.dataset.gameInit = 'true';
+
   try {
-    const res = await fetch('/data/riddles.json');
+    const res = await fetch('/data/riddles.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
+    if (!data || !Array.isArray(data.riddles) || !data.startWords) {
+      throw new Error('Malformed riddles.json');
+    }
     riddles = data.riddles;
     startWords = data.startWords;
   } catch (e) {
-    document.getElementById('app').innerHTML = '<div class="container center"><h1>⚠️ Failed to load</h1><p style="color:#fff;margin-top:20px;">Could not load riddle data. Please refresh.</p></div>';
+    renderLoadError();
     return;
   }
 
@@ -272,16 +336,21 @@ async function init() {
   if (riddleId) {
     const riddle = getRiddle(riddleId);
     if (riddle) {
-      setState({
+      const ok = setState({
         currentStep: riddleId,
         path: getPathFromId(riddleId),
         unlocked: false,
-        finalAnswered: false
+        solved: false
       });
+      if (!ok) { renderStorageError(); return; }
+    } else {
+      renderInvalidQR();
+      return;
     }
   }
 
   document.body.addEventListener('submit', handleSubmit);
+  document.body.addEventListener('click', handleClick);
   render();
 }
 
